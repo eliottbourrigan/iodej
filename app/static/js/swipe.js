@@ -33,7 +33,7 @@
     btnYes.disabled = btnNo.disabled = true;
     document.getElementById("deck-done").classList.add("show");
     confetti(90);
-    setTimeout(() => { location.href = "/resultats?tab=groupes"; }, 1700);
+    setTimeout(() => { location.href = "/resultats?tab=choix"; }, 1700);
   };
 
   async function send(id, liked) {

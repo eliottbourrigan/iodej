@@ -1,6 +1,7 @@
 {% set going = my_meal == r['id'] %}
-<button class="btn btn-sm {{ 'btn-green' if going else 'btn-yellow' }}{% if going %} is-going{% endif %}"
+<button class="btn btn-sm lunch-btn {{ 'btn-green is-going' if going else 'btn-yellow' }}"
         hx-post="/api/meal" hx-vals='{"restaurant_id": {{ r['id'] }}, "tab": "{{ tab_name }}"}'
-        hx-target="#panel" hx-indicator="#panel-loader">
-  {{ "✔ J'y vais" if going else "J'y vais !" }}
+        hx-target="#panel" hx-indicator="#panel-loader"
+        {% if going %}title="Toucher pour annuler"{% endif %}>
+  {{ "✔ Mon déjeuner" if going else "Je déjeune ici" }}
 </button>

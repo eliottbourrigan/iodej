@@ -6,18 +6,20 @@
   <p class="ribbon pop" style="--d:1"><span>Ce midi, tu…</span></p>
 
   <form method="post" action="/api/status" class="today-choices" data-loader>
+    <button class="btn btn-green btn-xl choice-resto pop {% if current == 'resto' %}is-current{% endif %}"
+            name="choice" value="resto" style="--d: 2">
+      🍽️ Choisis un restaurant
+      {% if current == 'resto' and meal %}<small class="choice-sub">Actuellement : {{ meal['name'] }}</small>{% endif %}
+    </button>
     {% for kind, r in specials.items() %}
     <button class="choice choice-{{ kind }} pop {% if current == kind %}is-current{% endif %}"
-            name="choice" value="{{ kind }}" style="--d: {{ loop.index + 1 }}">
+            name="choice" value="{{ kind }}" style="--d: {{ loop.index + 2 }}">
       {{ resto_visual(r, "choice-emoji") }}
       <span class="choice-label">{{ r['description'] or r['name'] }}</span>
       {% if current == kind %}<span class="choice-check">✔</span>{% endif %}
     </button>
     {% endfor %}
-    <button class="btn btn-green btn-xl choice-swipe pop {% if current == 'swipe' %}is-current{% endif %}"
-            name="choice" value="swipe" style="--d: 5">
-      Je veux swiper&nbsp;!
-    </button>
   </form>
+  <p class="today-hint pop" style="--d: 6">Tu peux changer d'avis à tout moment depuis ton avatar ☝️</p>
 </div>
 {% endblock %}

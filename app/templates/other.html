@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% block main %}
+<div class="page-head pop">
+  <a class="btn btn-sm btn-ghost" href="/resultats?tab=choix">←</a>
+  <h1 class="h1 outlined">Un autre resto&nbsp;?</h1>
+</div>
+<p class="tab-sub pop">Cherche dans tous les restos IODEJ, ou indique celui où tu vas. Il apparaîtra dans les restos du jour pour que les autres te rejoignent.</p>
+<section class="panel pop" style="--d:1">
+  <label class="field">
+    <span class="field-label">Nom du restaurant</span>
+    <input class="input" type="search" name="q" autocomplete="off" placeholder="Ex. Pizza Napoli" autofocus
+           hx-get="/restos/search" hx-trigger="load, input changed delay:250ms" hx-target="#search-results">
+  </label>
+  <div id="search-results"></div>
+</section>
+{% endblock %}

@@ -180,7 +180,7 @@ textarea.input { resize: vertical; }
 /* Barre d'onglets façon jeu */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   height: calc(var(--tabbar-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom);
   background: linear-gradient(#2a1d63, #1a1238); border-top: var(--bw) solid var(--ink);
   box-shadow: 0 -4px 0 rgba(26,18,56,.3);
@@ -458,3 +458,132 @@ textarea.input { resize: vertical; }
 @media (min-width: 700px) {
   .tabbar { left: 50%; right: auto; width: 560px; transform: translateX(-50%); border: var(--bw) solid var(--ink); border-bottom: 0; border-radius: var(--r) var(--r) 0 0; }
 }
+
+/* =====================================================================
+   NOUVEAUTÉS : mon déjeuner, restos du jour, recherche, chat
+   ===================================================================== */
+.my-lunch { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px;
+  background: var(--paper); border: var(--bw) solid var(--ink); border-radius: var(--r); box-shadow: 0 5px 0 var(--ink); }
+.my-lunch.is-set { background: #dcffe9; box-shadow: 0 5px 0 var(--ink), 0 0 0 4px var(--green); }
+.my-lunch.is-empty { background: #fff6d6; }
+.my-lunch-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.my-lunch-kicker { font-size: .8rem; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; color: var(--ink-soft); }
+.my-lunch.is-set .my-lunch-kicker { color: var(--green-d); }
+.my-lunch-name { font-family: var(--font-game); font-weight: 400; font-size: 1.25rem; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; }
+.my-lunch-mates { display: flex; align-items: center; gap: 3px; font-weight: 800; font-size: .85rem; color: var(--ink-soft); }
+.my-lunch-emoji { font-size: 2.2rem; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin: -4px 0 10px; color: #fff; font-weight: 800; font-size: .85rem; text-shadow: 0 2px 0 rgba(26,18,56,.5); }
+.option-card { align-items: flex-start; }
+.option-card.is-mine { background: #dcffe9; box-shadow: 0 5px 0 var(--ink), 0 0 0 4px var(--green); }
+.option-card.is-event { background: #fff0f7; box-shadow: 0 5px 0 var(--ink), 0 0 0 4px var(--pink); }
+.option-card .row-desc { white-space: normal; }
+.who { display: grid; gap: 4px; }
+.who-line { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; font-size: .9rem; }
+.badge { display: inline-block; vertical-align: middle; font-family: var(--font-body); font-size: .7rem; font-weight: 900; padding: 2px 7px; border: 2px solid var(--ink); border-radius: 3px; }
+.badge-event { background: var(--pink); color: #fff; }
+.badge-new { background: var(--yellow); }
+.lunch-btn { white-space: nowrap; }
+.other-actions { display: grid; gap: 10px; margin-top: 18px; }
+.page-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.page-head .h1 { padding-bottom: 6px; }
+.thumb-sm { width: 48px; height: 48px; }
+.search-list { margin-top: 6px; }
+.search-list .row-card { box-shadow: 0 4px 0 var(--ink); padding: 8px; }
+.search-empty { padding: 8px 2px; }
+.new-resto { display: grid; gap: 10px; margin-top: 14px; padding: 12px; border: 3px dashed var(--ink); border-radius: var(--r); background: #fff6d6; }
+.new-resto b { display: block; }
+.propose-again { margin-top: 8px; }
+.locked-or { margin: 10px 0 6px; }
+.today-hint { color: #fff; font-weight: 800; margin-top: 16px; text-shadow: 0 2px 0 rgba(26,18,56,.5); }
+.choice-resto { flex-direction: column; min-height: 72px; }
+.choice-resto.is-current { outline: 4px solid var(--yellow); outline-offset: 2px; }
+.choice-sub { font-family: var(--font-body); font-weight: 800; font-size: .85rem; }
+.swipe-hint { grid-column: 1 / -1; margin: 0; color: #fff; font-weight: 800; font-size: .85rem; text-shadow: 0 2px 0 rgba(26,18,56,.5); }
+.card-event { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 800; font-size: .85rem; color: var(--ink-soft); margin-bottom: 4px; }
+
+/* chat */
+.chat-log { max-height: calc(100dvh - 330px - var(--safe-top) - var(--safe-bottom)); min-height: 240px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px; padding: 12px; margin-bottom: 12px;
+  background: rgba(26,18,56,.35); border: var(--bw) solid var(--ink); border-radius: var(--r); overscroll-behavior: contain; }
+.chat-day { text-align: center; margin: 6px 0 2px; }
+.chat-day span { display: inline-block; background: var(--ink); color: var(--yellow); font-family: var(--font-game); padding: 2px 12px; border-radius: 3px; font-size: .9rem; }
+.msg { display: flex; align-items: flex-end; gap: 8px; max-width: 88%; }
+.msg.is-me { align-self: flex-end; flex-direction: row-reverse; }
+.msg-bubble { background: var(--paper); border: var(--bw) solid var(--ink); border-radius: var(--r); padding: 6px 10px; box-shadow: 0 3px 0 var(--ink); min-width: 0; }
+.msg.is-me .msg-bubble { background: #fff3c4; }
+.msg-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .8rem; }
+.msg-head time { color: var(--ink-soft); opacity: .7; font-weight: 800; margin-left: auto; }
+.msg-bubble p { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.msg-choice { font-size: .8rem; }
+.msg-choice.is-same { background: var(--green); color: #fff; border: 2px solid var(--ink); border-radius: 3px; padding: 0 6px; font-weight: 900; text-shadow: 0 1px 0 var(--ink); }
+.chat-empty { text-align: center; color: #fff; opacity: .85; }
+.chat-form { display: flex; gap: 8px; position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 8px); }
+.chat-form .input { flex: 1; }
+.chat-form .btn { min-width: 56px; }
+
+/* admin */
+.count-pill { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; background: var(--red); color: #fff; border: var(--bw) solid var(--ink); border-radius: 14px; font-size: 1rem; text-shadow: none; vertical-align: middle; }
+.pending-card { background: #fff6d6; }
+.pending-actions { display: grid; gap: 6px; }
+.pending-banner { background: #fff6d6; border: 2px dashed var(--ink); padding: 8px 10px; margin-bottom: 14px; font-weight: 800; border-radius: var(--r); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.theme-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.flash-warn { display: block; background: var(--yellow); color: var(--ink); text-shadow: none; text-decoration: none; }
+
+/* =====================================================================
+   THÈME DE NOËL (body.theme-noel) — décoratif uniquement, transform/opacity
+   ===================================================================== */
+.theme-noel {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255,255,255,.10) 0 2px, transparent 3px) 0 0 / 90px 90px,
+    radial-gradient(120% 80% at 50% 0%, #2b4fae 0%, #17296b 45%, #0c1440 100%);
+  background-attachment: fixed;
+}
+html:has(.theme-noel) { background: #0c1440; }
+.theme-noel .bg-deco { display: none; }
+.theme-noel .topbar { background: linear-gradient(#e03140 0 60%, #a71d2a 60%); }
+.theme-noel .topbar::after {   /* guirlande lumineuse */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -13px; height: 14px; pointer-events: none;
+  background:
+    radial-gradient(circle at 8px 7px, #ffd23f 4px, transparent 5px) 0 0 / 48px 14px repeat-x,
+    radial-gradient(circle at 24px 7px, #3ddc84 4px, transparent 5px) 0 0 / 48px 14px repeat-x,
+    radial-gradient(circle at 40px 7px, #ff4d6d 4px, transparent 5px) 0 0 / 48px 14px repeat-x,
+    linear-gradient(transparent 5px, #1a1238 5px 7px, transparent 7px);
+  animation: twinkle 1.6s steps(2, jump-none) infinite;
+  filter: drop-shadow(0 0 4px rgba(255,220,120,.9));
+}
+.theme-noel .logo::before { content: "🎅"; position: absolute; transform: translate(-14px, -12px) rotate(-18deg); font-size: 1.1rem; text-shadow: none; }
+.theme-noel .logo { position: relative; }
+.theme-noel .tabbar { background: linear-gradient(#0f5132, #08321f); }
+.theme-noel .tab.is-active { background: linear-gradient(#ffd23f 0 0) bottom / 100% 5px no-repeat, radial-gradient(70% 90% at 50% 100%, rgba(255,210,63,.3), transparent); }
+.theme-noel .panel, .theme-noel .group-card, .theme-noel .my-lunch { position: relative; }
+.theme-noel .panel::before, .theme-noel .group-card::before {   /* neige posée sur les cartes */
+  content: ""; position: absolute; left: 6px; right: 6px; top: -9px; height: 12px; pointer-events: none; z-index: 2;
+  background: radial-gradient(circle at 10px 12px, #fff 9px, transparent 10px) 0 0 / 20px 12px repeat-x;
+  filter: drop-shadow(0 -1px 0 var(--ink));
+}
+.theme-noel .ribbon { background: #e03140; }
+
+.xmas { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+.snow i { position: absolute; left: 0; right: 0; top: -100%; height: 200%; will-change: transform;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.95) 0 2px, transparent 3px),
+    radial-gradient(circle, rgba(255,255,255,.7) 0 1.5px, transparent 2.5px);
+  background-size: 140px 140px, 90px 90px; background-position: 0 0, 45px 60px;
+  animation: snowfall 14s linear infinite; }
+.snow i:nth-child(2) { background-size: 210px 210px, 160px 160px; background-position: 70px 30px, 20px 110px; animation-duration: 22s; opacity: .8; }
+.snow i:nth-child(3) { background-size: 300px 300px, 250px 250px; background-position: 130px 90px, 200px 10px; animation-duration: 32s; opacity: .55; }
+.xmas-back { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.xmas-tree, .xmas-gifts, .xmas-star { position: fixed; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); }
+.xmas-tree { left: 6px; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 6px); font-size: 46px; animation: sway 4s ease-in-out infinite; transform-origin: bottom center; }
+.xmas-gifts { right: 8px; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 6px); font-size: 30px; display: flex; gap: 2px; }
+.xmas-gifts span:nth-child(2) { font-size: 22px; animation: hop 2.4s ease-in-out infinite; }
+.xmas-star { right: 14px; top: calc(var(--safe-top) + 70px); font-size: 22px; animation: starblink 2.2s ease-in-out infinite; }
+.login .xmas-tree, .login .xmas-gifts { bottom: calc(var(--safe-bottom) + 10px); }
+.login .xmas-star { top: calc(var(--safe-top) + 16px); }
+.theme-noel .screen, .theme-noel .login-screen { position: relative; z-index: 1; }
+@keyframes snowfall { to { transform: translateY(50%); } }
+@keyframes twinkle { 50% { filter: drop-shadow(0 0 1px rgba(255,220,120,.4)) brightness(.65); } }
+@keyframes sway { 50% { transform: rotate(4deg); } }
+@keyframes starblink { 50% { opacity: .45; transform: scale(.85) rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }

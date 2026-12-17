@@ -19,8 +19,17 @@
   {% block head %}{% endblock %}
   <script src="{{ static('vendor/alpine.min.js') }}" defer></script>
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}{% endblock %}{% if theme == 'noel' %} theme-noel{% endif %}">
   <div class="bg-deco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  {% if theme == 'noel' %}
+  {# Habillage de Noël : purement décoratif (pointer-events: none), animé en transform/opacity uniquement. #}
+  <div class="xmas-back" aria-hidden="true">
+    <div class="xmas-tree">🎄</div>
+    <div class="xmas-gifts"><span>🎁</span><span>🎁</span></div>
+    <div class="xmas-star">⭐</div>
+  </div>
+  <div class="xmas" aria-hidden="true"><div class="snow"><i></i><i></i><i></i></div></div>
+  {% endif %}
   {% block body %}{% endblock %}
 
   <div id="page-loader" class="page-loader" aria-hidden="true">

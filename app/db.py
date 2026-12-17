@@ -42,6 +42,12 @@ CREATE TABLE IF NOT EXISTS meals (
     restaurant_id INTEGER NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
     PRIMARY KEY (day, user_id)
 );
+CREATE TABLE IF NOT EXISTS messages (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    body       TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS push_subscriptions (
     endpoint   TEXT PRIMARY KEY,
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -58,7 +64,7 @@ CREATE INDEX IF NOT EXISTS idx_meals_user ON meals(user_id, day);
 # ils alimentent l'historique mais ne sont jamais tirés au sort.
 SPECIALS = {
     "remote": ("Télétravail", "Je suis en télétravail", "🏠"),
-    "lunchbox": ("Gamelle", "J'ai ramené ma gamelle", "🍱"),
+    "lunchbox": ("Repas apporté", "J'ai apporté mon repas", "🍱"),
     "client": ("Chez le client", "Je suis chez le client", "💼"),
 }
 
@@ -131,8 +137,23 @@ def init() -> dict[str, str]:
 def _migrate(conn) -> None:
     """Migrations additives et idempotentes : aucune donnée existante n'est modifiée."""
     cols = {r["name"] for r in conn.execute("PRAGMA table_info(restaurants)")}
-    if "kind" not in cols:
-        conn.execute("ALTER TABLE restaurants ADD COLUMN kind TEXT NOT NULL DEFAULT 'restaurant'")
+    added = {
+        # kind : restaurant | event (repas IODA) | remote/lunchbox/client (statuts du jour)
+        "kind": "TEXT NOT NULL DEFAULT 'restaurant'",
+        # status : active (catalogue) | pending (proposé, à valider) | rejected
+        "status": "TEXT NOT NULL DEFAULT 'active'",
+        "event_date": "TEXT",
+        "place": "TEXT NOT NULL DEFAULT ''",
+        "added_by": "INTEGER REFERENCES users(id) ON DELETE SET NULL",
+    }
+    for col, decl in added.items():
+        if col not in cols:
+            conn.execute(f"ALTER TABLE restaurants ADD COLUMN {col} {decl}")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_messages_created ON messages(created_at)")
+    # Nouveau libellé « J'ai apporté mon repas », sans écraser une saisie de l'admin.
+    conn.execute("UPDATE restaurants SET description = 'J''ai apporté mon repas' "
+                 "WHERE kind = 'lunchbox' AND description = 'J''ai ramené ma gamelle'")
+    conn.execute("UPDATE restaurants SET name = 'Repas apporté' WHERE kind = 'lunchbox' AND name = 'Gamelle'")
     for kind, (name, description, _emoji) in SPECIALS.items():
         if conn.execute("SELECT 1 FROM restaurants WHERE kind = ?", (kind,)).fetchone() is None:
             conn.execute(

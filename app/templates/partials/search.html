@@ -1,0 +1,27 @@
+{% from "macros.html" import resto_visual %}
+<ul class="list search-list">
+  {% for r in rows %}
+  <li class="row-card {% if my_meal == r['id'] %}is-mine{% endif %}">
+    {{ resto_visual(r, "thumb thumb-sm") }}
+    <div class="row-main"><div class="row-title">{{ r['name'] }}</div></div>
+    <form method="post" action="/api/meal" data-loader>
+      <input type="hidden" name="restaurant_id" value="{{ r['id'] }}">
+      <input type="hidden" name="next" value="/resultats?tab=choix">
+      <button class="btn btn-sm {{ 'btn-green' if my_meal == r['id'] else 'btn-yellow' }}">
+        {{ "✔ Mon déjeuner" if my_meal == r['id'] else "Je déjeune ici" }}</button>
+    </form>
+  </li>
+  {% else %}
+  {% if q %}<li class="muted search-empty">Aucun resto référencé ne correspond.</li>{% endif %}
+  {% endfor %}
+</ul>
+{% if q and not exact %}
+<form method="post" action="/api/meal/new" class="new-resto" data-loader>
+  <input type="hidden" name="name" value="{{ q }}">
+  <div>
+    <b>« {{ q }} » n'est pas dans IODEJ&nbsp;?</b>
+    <span class="muted">Tu peux y déjeuner quand même : il sera proposé à l'admin pour rejoindre le catalogue.</span>
+  </div>
+  <button class="btn btn-green">Je déjeune chez « {{ q }} »</button>
+</form>
+{% endif %}

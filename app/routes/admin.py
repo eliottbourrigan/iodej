@@ -1,4 +1,5 @@
 """Backoffice : CRUD restaurants & collègues, gestion des codes."""
+from datetime import date
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
@@ -19,6 +20,15 @@ ENTITIES = {
         "photo_required": False,
         "has_active": True,
         "emoji": "🍽️",
+    },
+    "evenements": {
+        "table": "restaurants",
+        "label": "Repas IODA",
+        "one": "repas IODA",
+        "new": "Nouveau repas IODA",
+        "photo_required": False,
+        "has_active": False,
+        "emoji": "🎉",
     },
     "collegues": {
         "table": "users",
@@ -73,11 +83,21 @@ def dashboard(request: Request, msg: str | None = None, conn=Depends(db.get_db),
         "collegues": conn.execute("SELECT COUNT(*) FROM users").fetchone()[0],
         "swipers": conn.execute("SELECT COUNT(DISTINCT user_id) FROM swipes WHERE day = ?", (day,)).fetchone()[0],
         "push": conn.execute("SELECT COUNT(*) FROM push_subscriptions").fetchone()[0],
+        "pending": conn.execute("SELECT COUNT(*) FROM restaurants WHERE kind = 'restaurant' "
+                                "AND status = 'pending'").fetchone()[0],
     }
     return render(request, "admin/dashboard.html", msg=msg, stats=stats, day=day,
                   access_code=db.get_setting(conn, "access_code"),
                   admin_code=db.get_setting(conn, "admin_code"),
-                  shortlist=daily.get_shortlist(conn, day), section="dashboard")
+                  shortlist=daily.get_shortlist(conn, day), events=daily.get_events(conn, day),
+                  theme=db.get_setting(conn, "theme") or "", section="dashboard")
+
+
+@router.post("/theme")
+def set_theme(theme: str = Form(""), conn=Depends(db.get_db), _=Depends(require_admin)):
+    theme = theme if theme in ("noel",) else ""
+    db.set_setting(conn, "theme", theme)
+    return _back("/admin", "Thème de Noël activé 🎄" if theme else "Thème habituel rétabli.")
 
 
 @router.post("/codes/{which}")
@@ -122,13 +142,38 @@ def _entity(kind: str):
 def entity_list(request: Request, kind: str, msg: str | None = None, conn=Depends(db.get_db),
                 _=Depends(require_admin)):
     ent = _entity(kind)
-    rows = conn.execute(f"SELECT * FROM {ent['table']} ORDER BY name COLLATE NOCASE").fetchall()
-    specials = []
+    specials, pending = [], []
+    if kind == "evenements":
+        rows = conn.execute("SELECT * FROM restaurants WHERE kind = 'event' "
+                            "ORDER BY event_date DESC, id DESC").fetchall()
+    else:
+        rows = conn.execute(f"SELECT * FROM {ent['table']} ORDER BY name COLLATE NOCASE").fetchall()
     if kind == "restaurants":
-        specials = [r for r in rows if r["kind"] != "restaurant"]
-        rows = [r for r in rows if r["kind"] == "restaurant"]
+        specials = [r for r in rows if r["kind"] in db.SPECIALS]
+        pending = [r for r in rows if r["kind"] == "restaurant" and r["status"] == "pending"]
+        rows = [r for r in rows if r["kind"] == "restaurant" and r["status"] == "active"]
+    users = {u["id"]: u["name"] for u in conn.execute("SELECT id, name FROM users")}
     return render(request, "admin/list.html", kind=kind, ent=ent, rows=rows, specials=specials,
-                  msg=msg, section=kind)
+                  pending=pending, users=users, msg=msg, section=kind)
+
+
+@router.post("/restaurants/{item_id}/validate")
+def validate(item_id: int, conn=Depends(db.get_db), _=Depends(require_admin)):
+    row = conn.execute("SELECT name FROM restaurants WHERE id = ? AND status = 'pending'", (item_id,)).fetchone()
+    if row:
+        conn.execute("UPDATE restaurants SET status = 'active', active = 1 WHERE id = ?", (item_id,))
+        return _back("/admin/restaurants", f"« {row['name']} » ajouté au catalogue.")
+    return _back("/admin/restaurants")
+
+
+@router.post("/restaurants/{item_id}/reject")
+def reject(item_id: int, conn=Depends(db.get_db), _=Depends(require_admin)):
+    # Refusé = hors catalogue ; la ligne reste pour l'historique de ceux qui y ont déjeuné.
+    row = conn.execute("SELECT name FROM restaurants WHERE id = ? AND status = 'pending'", (item_id,)).fetchone()
+    if row:
+        conn.execute("UPDATE restaurants SET status = 'rejected', active = 0 WHERE id = ?", (item_id,))
+        return _back("/admin/restaurants", f"Proposition « {row['name']} » refusée.")
+    return _back("/admin/restaurants")
 
 
 @router.get("/{kind}/new")
@@ -153,6 +198,8 @@ async def entity_save(
     name: str = Form(""),
     description: str = Form(""),
     active: str | None = Form(None),
+    event_date: str = Form(""),
+    place: str = Form(""),
     remove_photo: str | None = Form(None),
     photo: UploadFile | None = File(None),
     conn=Depends(db.get_db),
@@ -163,12 +210,20 @@ async def entity_save(
     row = conn.execute(f"SELECT * FROM {table} WHERE id = ?", (item_id,)).fetchone() if item_id else None
     name, description = name.strip(), description.strip()
 
+    place = place.strip()
+
     def fail(error: str):
         return render(request, "admin/form.html", status_code=400, kind=kind, ent=ent, row=row,
-                      error=error, section=kind, draft={"name": name, "description": description})
+                      error=error, section=kind, draft={"name": name, "description": description,
+                                                        "event_date": event_date, "place": place})
 
     if not name:
-        return fail("Le nom est obligatoire.")
+        return fail("Le titre est obligatoire." if kind == "evenements" else "Le nom est obligatoire.")
+    if kind == "evenements":
+        try:
+            event_date = date.fromisoformat(event_date).isoformat()
+        except ValueError:
+            return fail("La date est obligatoire.")
     try:
         new_photo = await images.save_upload(photo)
     except images.InvalidImage as exc:
@@ -180,9 +235,11 @@ async def entity_save(
         photo_name = new_photo
 
     fields = {"name": name, "description": description, "photo": photo_name}
-    is_special = row is not None and "kind" in row.keys() and row["kind"] != "restaurant"
-    if ent["has_active"] and not is_special:
+    is_special = row is not None and "kind" in row.keys() and row["kind"] in db.SPECIALS
+    if ent["has_active"] and not is_special and not (row and row["status"] == "pending"):
         fields["active"] = 1 if active else 0
+    if kind == "evenements":
+        fields.update(kind="event", event_date=event_date, place=place, active=0)
     if row:
         sets = ", ".join(f"{k} = ?" for k in fields)
         conn.execute(f"UPDATE {table} SET {sets} WHERE id = ?", (*fields.values(), row["id"]))
@@ -199,7 +256,7 @@ async def entity_save(
 def entity_delete(kind: str, item_id: int, conn=Depends(db.get_db), _=Depends(require_admin)):
     ent = _entity(kind)
     row = conn.execute(f"SELECT * FROM {ent['table']} WHERE id = ?", (item_id,)).fetchone()
-    if row and "kind" in row.keys() and row["kind"] != "restaurant":
+    if row and "kind" in row.keys() and row["kind"] in db.SPECIALS:
         return _back(f"/admin/{kind}", "Les statuts du jour ne peuvent pas être supprimés.")
     if row:
         conn.execute(f"DELETE FROM {ent['table']} WHERE id = ?", (item_id,))

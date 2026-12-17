@@ -1,0 +1,13 @@
+{% from "macros.html" import avatar %}
+<div class="tab-content chat">
+  <h1 class="h1 outlined tab-title">Chat</h1>
+  <p class="tab-sub">🍽️ = déjeune au même resto que toi aujourd'hui</p>
+  <div id="chat-log" class="chat-log" hx-get="/chat/log" hx-trigger="every 5s" hx-indicator=".no-indicator">
+    {% include "partials/chat_log.html" %}
+  </div>
+  <form class="chat-form" hx-post="/api/chat" hx-target="#chat-log" hx-indicator=".no-indicator"
+        hx-on::after-request="if (event.detail.successful) { this.reset(); this.elements.body.focus(); }">
+    <input class="input" name="body" maxlength="500" autocomplete="off" placeholder="On se retrouve où ?" required>
+    <button class="btn btn-yellow" aria-label="Envoyer">➤</button>
+  </form>
+</div>

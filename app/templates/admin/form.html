@@ -35,17 +35,32 @@
     </div>
   </div>
 
+  {% if row and row['status'] is defined and row['status'] == 'pending' %}
+  <div class="pending-banner">⏳ Proposé par un collègue, en attente : corrige si besoin, enregistre, puis valide depuis la liste.</div>
+  {% endif %}
   <label class="field">
-    <span class="field-label">Nom</span>
+    <span class="field-label">{{ "Titre" if kind == "evenements" else "Nom" }}</span>
     <input class="input" name="name" required maxlength="80" value="{{ d.get('name', row['name'] if row else '') }}">
   </label>
   <label class="field">
     <span class="field-label">Description</span>
     <textarea class="input" name="description" rows="4" maxlength="500">{{ d.get('description', row['description'] if row else '') }}</textarea>
   </label>
+  {% if kind == "evenements" %}
+  <div class="field-row">
+    <label class="field">
+      <span class="field-label">Date</span>
+      <input class="input" type="date" name="event_date" required value="{{ d.get('event_date', row['event_date'] if row else '') }}">
+    </label>
+    <label class="field">
+      <span class="field-label">Lieu</span>
+      <input class="input" name="place" maxlength="120" value="{{ d.get('place', row['place'] if row else '') }}">
+    </label>
+  </div>
+  {% endif %}
   {% if special %}
   <p class="muted">Statut du jour : la description est le libellé affiché sur l'écran « Ce midi ».</p>
-  {% elif ent.has_active %}
+  {% elif ent.has_active and not (row and row['status'] == 'pending') %}
   <label class="check toggle">
     <input type="checkbox" name="active" value="1" {% if not row or row['active'] %}checked{% endif %}>
     <span class="toggle-ui"></span> Actif (peut être tiré au sort)

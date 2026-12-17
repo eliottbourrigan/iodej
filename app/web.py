@@ -60,6 +60,8 @@ def emoji_for(seed, name: str = "", kind: str = "restaurant") -> str:
     from .db import SPECIALS
     if kind in SPECIALS:
         return SPECIALS[kind][2]
+    if kind == "event":
+        return "🎉"
     low = (name or "").lower()
     for keys, emoji in KEYWORD_EMOJIS:
         if any(k in low for k in keys):
@@ -83,6 +85,13 @@ def human_day(iso: str) -> str:
     return f"{DAYS[d.weekday()]} {d.day} {MONTHS[d.month - 1]}"
 
 
+def short_date(iso: str | None) -> str:
+    if not iso:
+        return ""
+    d = date.fromisoformat(iso)
+    return f"{DAYS[d.weekday()].lower()} {d.day} {MONTHS[d.month - 1]}"
+
+
 def is_htmx(request: Request) -> bool:
     return request.headers.get("HX-Request") == "true"
 
@@ -90,7 +99,23 @@ def is_htmx(request: Request) -> bool:
 templates.env.globals.update(static=static, photo_url=photo_url, color_for=color_for,
                              emoji_for=emoji_for, initials=initials, human_day=human_day)
 templates.env.filters["human_day"] = human_day
+templates.env.globals["short_date"] = short_date
+
+
+def current_theme() -> str:
+    """Thème choisi par l'admin (ex. « noel »), lu à chaque page complète."""
+    from . import db
+    try:
+        conn = db.connect()
+        try:
+            return db.get_setting(conn, "theme") or ""
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001 — un thème illisible ne doit jamais casser une page
+        return ""
 
 
 def render(request: Request, name: str, status_code: int = 200, **ctx):
+    if not name.startswith("partials/"):
+        ctx.setdefault("theme", current_theme())
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)

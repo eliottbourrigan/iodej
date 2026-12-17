@@ -46,7 +46,7 @@ def test_full_flow(client, conn):
     assert client.get("/", follow_redirects=False).headers["location"] == "/resultats"
     assert client.get("/resultats?tab=groupes").status_code == 200
     choix = client.get("/partials/choix").text
-    assert "Les choix" in choix
+    assert "Restos du jour" in choix
     groupes = client.get("/partials/groupes").text
     assert "Ton groupe" in groupes
 
@@ -141,9 +141,9 @@ def test_home_shows_today_screen_first(client, conn):
     login(client, conn, 1)
     assert client.get("/", follow_redirects=False).headers["location"] == "/ce-midi"
     page = client.get("/ce-midi").text
-    for label in ("télétravail", "gamelle", "chez le client", "Je veux swiper"):
+    for label in ("télétravail", "apporté mon repas", "chez le client", "Choisis un restaurant"):
         assert label in page
-    r = client.post("/api/status", data={"choice": "swipe"}, follow_redirects=False)
+    r = client.post("/api/status", data={"choice": "resto"}, follow_redirects=False)
     assert r.headers["location"] == "/swipe"
 
 

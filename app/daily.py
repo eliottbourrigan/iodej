@@ -27,7 +27,7 @@ def get_shortlist_ids(conn, day: str | None = None) -> list[int]:
         row = conn.execute("SELECT restaurant_ids FROM shortlists WHERE day = ?", (day,)).fetchone()
         if row:  # un autre appel l'a créée entre-temps
             return json.loads(row["restaurant_ids"])
-        ids = [r["id"] for r in conn.execute("SELECT id FROM restaurants WHERE active = 1 AND kind = 'restaurant'")]
+        ids = [r["id"] for r in conn.execute("SELECT id FROM restaurants WHERE active = 1 AND kind = 'restaurant' AND status = 'active'")]
         if not ids:
             return []  # rien à tirer : on ne fige pas une liste vide
         picked = random.SystemRandom().sample(ids, min(config.SHORTLIST_SIZE, len(ids)))
@@ -46,6 +46,33 @@ def get_shortlist(conn, day: str | None = None) -> list:
     ).fetchall()
     by_id = {r["id"]: r for r in rows}
     return [by_id[i] for i in ids if i in by_id]  # ordre du tirage, ignore les supprimés
+
+
+def get_events(conn, day: str | None = None) -> list:
+    """Repas IODA prévus ce jour-là : toujours en tête des propositions."""
+    return conn.execute(
+        "SELECT * FROM restaurants WHERE kind = 'event' AND event_date = ? ORDER BY id", (day or today(),)
+    ).fetchall()
+
+
+def get_extras(conn, day: str | None = None) -> list:
+    """Restos choisis aujourd'hui hors du tirage (recherche ou resto non référencé) :
+    ils rejoignent les propositions du jour pour que les autres puissent suivre."""
+    return conn.execute(
+        "SELECT DISTINCT r.* FROM meals m JOIN restaurants r ON r.id = m.restaurant_id "
+        "WHERE m.day = ? AND r.kind = 'restaurant' ORDER BY r.name COLLATE NOCASE", (day or today(),)
+    ).fetchall()
+
+
+def get_options(conn, day: str | None = None) -> list:
+    """Propositions du jour, sans doublon : événements, tirage, puis ajouts du jour."""
+    day = day or today()
+    seen, out = set(), []
+    for r in [*get_events(conn, day), *get_shortlist(conn, day), *get_extras(conn, day)]:
+        if r["id"] not in seen:
+            seen.add(r["id"])
+            out.append(r)
+    return out
 
 
 def reset_day(conn, day: str | None = None) -> None:

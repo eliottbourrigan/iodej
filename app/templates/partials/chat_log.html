@@ -1,0 +1,25 @@
+{% from "macros.html" import avatar %}
+{% set ns = namespace(day=None) %}
+{% for x in messages %}{% set m = x.m %}
+  {% if x.day != ns.day %}{% set ns.day = x.day %}
+  <div class="chat-day"><span>{{ human_day(x.day) }}</span></div>
+  {% endif %}
+  <div class="msg {% if x.me %}is-me{% endif %}">
+    {% if not x.me %}{{ avatar({'id': m['user_id'], 'name': m['name'], 'photo': m['photo']}, "sm") }}{% endif %}
+    <div class="msg-bubble">
+      <div class="msg-head">
+        <b>{{ 'Moi' if x.me else m['name'] }}</b>
+        {% if x.choice %}
+        <span class="msg-choice {% if x.same %}is-same{% endif %}"
+              title="{{ 'Même resto que toi : ' if x.same else 'Ce midi : ' }}{{ x.choice['name'] }}">
+          {{ '🍽️' if x.same else emoji_for(x.choice['id'], x.choice['name'], x.choice['kind']) }}
+          {%- if x.same %} même resto{% endif %}</span>
+        {% endif %}
+        <time>{{ x.time }}</time>
+      </div>
+      <p>{{ m['body'] }}</p>
+    </div>
+  </div>
+{% else %}
+  <p class="muted chat-empty">Aucun message pour l'instant. Lance la discussion&nbsp;!</p>
+{% endfor %}

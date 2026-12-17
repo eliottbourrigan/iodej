@@ -18,6 +18,8 @@
 <svg viewBox="0 0 24 24" class="ico"><path d="M12 20.5 3.8 12.6A5 5 0 0 1 12 6.3a5 5 0 0 1 8.2 6.3Z"/></svg>
 {%- elif name == "groupes" -%}
 <svg viewBox="0 0 24 24" class="ico"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.7"/><path d="M2.5 20c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6Z"/><path d="M13.6 20c0-2.6-.6-4.2-1.4-5.2a4.6 4.6 0 0 1 9.3 5.2Z"/></svg>
+{%- elif name == "chat" -%}
+<svg viewBox="0 0 24 24" class="ico"><path d="M4 5h16v11H10l-4.5 3.5V16H4Z"/></svg>
 {%- elif name == "historique" -%}
 <svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" fill="none"/></svg>
 {%- elif name == "no" -%}
@@ -25,4 +27,9 @@
 {%- elif name == "yes" -%}
 <svg viewBox="0 0 24 24" class="ico"><path d="M12 20.5 3.8 12.6A5 5 0 0 1 12 6.3a5 5 0 0 1 8.2 6.3Z"/></svg>
 {%- endif -%}
+{%- endmacro %}
+
+{% macro lunch_badge(r) -%}
+{%- if r['kind'] == 'event' %}<span class="badge badge-event">🎉 Repas IODA</span>
+{%- elif r['status'] == 'pending' %}<span class="badge badge-new">Nouveau</span>{% endif -%}
 {%- endmacro %}

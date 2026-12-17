@@ -1,0 +1,34 @@
+{# Bandeau « Mon déjeuner » : le choix final du jour, toujours visible en haut. #}
+{% from "macros.html" import avatar, resto_visual %}
+{% if my_lunch and not my_status %}
+<section class="my-lunch is-set {% if not refresh %}pop{% endif %}">
+  {{ resto_visual(my_lunch, "thumb") }}
+  <div class="my-lunch-main">
+    <span class="my-lunch-kicker">✔ Je déjeune à</span>
+    <b class="my-lunch-name">{{ my_lunch['name'] }}</b>
+    <span class="my-lunch-mates">
+      {% if lunch_mates %}avec {% for u in lunch_mates %}{{ avatar(u, "xs") }}{% endfor %}
+      {% else %}Pour l'instant en solo{% endif %}
+    </span>
+  </div>
+  <a class="btn btn-sm btn-ghost" href="/ce-midi">Changer</a>
+</section>
+{% elif my_status %}
+<section class="my-lunch is-out {% if not refresh %}pop{% endif %}">
+  <span class="my-lunch-emoji">{{ emoji_for(0, '', my_status) }}</span>
+  <div class="my-lunch-main">
+    <span class="my-lunch-kicker">Ce midi</span>
+    <b class="my-lunch-name">{{ specials[my_status]['description'] or specials[my_status]['name'] }}</b>
+  </div>
+  <a class="btn btn-sm btn-ghost" href="/ce-midi">Changer</a>
+</section>
+{% else %}
+<section class="my-lunch is-empty {% if not refresh %}pop{% endif %}">
+  <span class="my-lunch-emoji">🤔</span>
+  <div class="my-lunch-main">
+    <span class="my-lunch-kicker">Pas encore choisi</span>
+    <b class="my-lunch-name">Touche « Je déjeune ici » sur un resto</b>
+  </div>
+  <a class="btn btn-sm btn-ghost" href="/ce-midi">Autre situation</a>
+</section>
+{% endif %}

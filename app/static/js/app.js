@@ -58,6 +58,29 @@
     }
   });
 
+  // ---- Chat : rester collé en bas, sauf si on remonte lire l'historique ------
+  let chatStick = true, chatTop = 0;
+  const chatLog = () => document.getElementById("chat-log");
+  const toBottom = (el) => { el.scrollTop = el.scrollHeight; };
+  document.addEventListener("htmx:beforeSwap", (e) => {
+    const log = chatLog();
+    if (log && e.detail.target === log) {
+      chatStick = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+      chatTop = log.scrollTop;
+    }
+  });
+  document.addEventListener("htmx:afterSwap", (e) => {
+    const log = chatLog();
+    if (!log) return;
+    if (e.detail.target === log) {
+      const sent = e.detail.requestConfig?.verb === "post";
+      if (sent || chatStick) toBottom(log); else log.scrollTop = chatTop;
+    } else if (e.detail.target.contains(log)) {
+      toBottom(log);  // ouverture de l'onglet Chat
+    }
+  });
+  document.addEventListener("DOMContentLoaded", () => { const log = chatLog(); if (log) toBottom(log); });
+
   // ---- Installation en PWA -------------------------------------------------
   let deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", (e) => {

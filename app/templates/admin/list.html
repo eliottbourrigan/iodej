@@ -6,6 +6,27 @@
   <a class="btn btn-yellow btn-sm" href="/admin/{{ kind }}/new">+ Ajouter</a>
 </div>
 {% if kind == "restaurants" %}<p class="tab-sub">Les restos actifs peuvent être tirés au sort.</p>{% endif %}
+{% if kind == "evenements" %}<p class="tab-sub">Affichés en tête des propositions le jour J, sélectionnables par tous.</p>{% endif %}
+{% if pending %}
+<h2 class="h2 outlined admin-subtitle">À valider <span class="count-pill">{{ pending|length }}</span></h2>
+<ul class="list">
+  {% for r in pending %}
+  <li class="row-card pending-card pop" style="--d: {{ loop.index0 }}">
+    {{ resto_visual(r, "thumb") }}
+    <a class="row-main" href="/admin/restaurants/{{ r['id'] }}">
+      <div class="row-title">{{ r['name'] }} <span class="tag">en attente</span></div>
+      <div class="row-desc">Proposé par {{ users.get(r['added_by'], 'un collègue') }}</div>
+    </a>
+    <div class="pending-actions">
+      <form method="post" action="/admin/restaurants/{{ r['id'] }}/validate" data-loader><button class="btn btn-sm btn-green">Valider</button></form>
+      <form method="post" action="/admin/restaurants/{{ r['id'] }}/reject" data-loader
+            onsubmit="return confirm('Refuser cette proposition ?')"><button class="btn btn-sm btn-red">Refuser</button></form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+<h2 class="h2 outlined admin-subtitle">Catalogue</h2>
+{% endif %}
 {% if not rows %}
 <section class="panel empty-state pop">
   <div class="empty-emoji">{{ ent.emoji }}</div>
@@ -15,10 +36,10 @@
 <ul class="list">
   {% for r in rows %}
   <li class="row-card pop {% if ent.has_active and not r['active'] %}is-dim{% endif %}" style="--d: {{ [loop.index0, 12]|min }}">
-    {% if kind == "restaurants" %}{{ resto_visual(r, "thumb") }}{% else %}{{ avatar(r, "lg") }}{% endif %}
+    {% if kind != "collegues" %}{{ resto_visual(r, "thumb") }}{% else %}{{ avatar(r, "lg") }}{% endif %}
     <a class="row-main" href="/admin/{{ kind }}/{{ r['id'] }}">
       <div class="row-title">{{ r['name'] }}{% if ent.has_active and not r['active'] %} <span class="tag">inactif</span>{% endif %}</div>
-      <div class="row-desc">{{ r['description'] or "—" }}</div>
+      <div class="row-desc">{% if kind == 'evenements' %}📅 {{ short_date(r['event_date']) }}{% if r['place'] %} · 📍 {{ r['place'] }}{% endif %}{% else %}{{ r['description'] or "—" }}{% endif %}</div>
     </a>
     <a class="btn btn-sm btn-blue" href="/admin/{{ kind }}/{{ r['id'] }}">Éditer</a>
   </li>

@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block main %}
+<div class="page-head pop">
+  <a class="btn btn-sm btn-ghost" href="/resultats?tab=choix">←</a>
+  <h1 class="h1 outlined">Proposer un resto</h1>
+</div>
+{% if ok %}
+<section class="panel empty-state pop">
+  <div class="empty-emoji">📬</div>
+  <h2 class="h2">Merci&nbsp;!</h2>
+  <p>Ta proposition est partie chez l'admin. Une fois validée, elle entrera dans le tirage au sort.</p>
+  <a class="btn btn-yellow" href="/resultats?tab=choix">Retour aux restos</a>
+  <a class="btn btn-sm btn-ghost propose-again" href="/restos/proposer">En proposer un autre</a>
+</section>
+{% else %}
+<form class="panel form pop {% if error %}shake{% endif %}" method="post" action="/restos/proposer"
+      enctype="multipart/form-data" data-loader x-data="{ preview: null }">
+  <label class="field">
+    <span class="field-label">Nom du restaurant</span>
+    <input class="input" name="name" required maxlength="80" value="{{ resto_name }}" placeholder="Ex. Le Petit Zinc">
+  </label>
+  <div class="photo-field">
+    <div class="photo-preview">
+      <template x-if="preview"><img :src="preview" alt=""></template>
+      <template x-if="!preview"><span class="photo-placeholder">🍽️</span></template>
+    </div>
+    <label class="btn btn-sm btn-blue">📷 Ajouter un visuel
+      <input type="file" name="photo" accept="image/*" hidden
+             @change="const f = $event.target.files[0]; preview = f ? URL.createObjectURL(f) : null">
+    </label>
+  </div>
+  {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+  <button class="btn btn-yellow btn-xl" type="submit">Envoyer la proposition</button>
+</form>
+{% endif %}
+{% endblock %}

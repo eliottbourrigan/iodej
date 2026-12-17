@@ -1,30 +1,37 @@
-{% from "macros.html" import avatar, resto_visual %}
+{% from "macros.html" import avatar, resto_visual, lunch_badge %}
 <div class="tab-content" hx-get="/partials/choix?refresh=1" hx-trigger="every 20s" hx-target="#panel" hx-indicator=".no-indicator">
-  <h1 class="h1 outlined tab-title">Les choix</h1>
+  <h1 class="h1 outlined tab-title">Restos du jour</h1>
+  {% include "partials/_my_lunch.html" %}
   {% include "partials/_status.html" %}
-  {% if my_status %}
-  <section class="panel my-status {% if not refresh %}pop{% endif %}">
-    <span class="my-status-emoji">{{ emoji_for(0, '', my_status) }}</span>
-    <div><b>{{ specials[my_status]['description'] or specials[my_status]['name'] }}</b><br><span class="muted">Tu peux quand même rejoindre un resto.</span></div>
-    <a class="btn btn-sm btn-blue" href="/ce-midi">Changer</a>
-  </section>
-  {% endif %}
+  <p class="legend"><span>♥ intéressés (swipe)</span><span>🍽️ y déjeunent (choix final)</span></p>
   <ul class="list">
-    {% for r, likers in rows %}
-    <li class="row-card {% if not refresh %}pop{% endif %} {% if not likers %}is-dim{% endif %}" style="--d: {{ loop.index0 }}">
+    {% for row in rows %}{% set r = row.r %}
+    <li class="row-card option-card {% if not refresh %}pop{% endif %} {% if my_meal == r['id'] %}is-mine{% endif %}
+               {% if r['kind'] == 'event' %}is-event{% endif %} {% if not row.likers and not row.eaters and r['kind'] != 'event' %}is-dim{% endif %}"
+        style="--d: {{ loop.index0 }}">
       {{ resto_visual(r, "thumb") }}
       <div class="row-main">
-        <div class="row-title">{{ r['name'] }}</div>
-        <div class="avatars">
-          {% for u in likers %}{{ avatar(u, "sm", ring=(u['id'] == user['id'])) }}{% endfor %}
-          {% if not likers %}<span class="muted">Personne…</span>{% endif %}
+        <div class="row-title">{{ r['name'] }} {{ lunch_badge(r) }}</div>
+        {% if r['kind'] == 'event' %}
+        <div class="row-desc">📅 {{ short_date(r['event_date']) }}{% if r['place'] %} · 📍 {{ r['place'] }}{% endif %}</div>
+        {% if r['description'] %}<div class="row-desc">{{ r['description'] }}</div>{% endif %}
+        {% elif row.extra %}
+        <div class="row-desc">➕ Ajouté{% if row.by %} par {{ row.by['name'] }}{% endif %}, hors tirage</div>
+        {% endif %}
+        <div class="who">
+          <span class="who-line" title="Intéressés">♥ {% for u in row.likers %}{{ avatar(u, "xs", ring=(u['id'] == user['id'])) }}{% else %}<span class="muted">—</span>{% endfor %}</span>
+          <span class="who-line who-eat" title="Y déjeunent">🍽️ {% for u in row.eaters %}{{ avatar(u, "xs", ring=(u['id'] == user['id'])) }}{% else %}<span class="muted">—</span>{% endfor %}</span>
         </div>
       </div>
       <div class="row-side">
-        <div class="score" style="--c: {{ color_for('r' ~ r['id']) }}">{{ likers|length }}</div>
-        {% if likers %}{% set tab_name = "choix" %}{% include "partials/_meal_btn.html" %}{% endif %}
+        <div class="score" style="--c: {{ color_for('r' ~ r['id']) }}" title="Y déjeunent">{{ row.eaters|length }}</div>
+        {% set tab_name = "choix" %}{% include "partials/_meal_btn.html" %}
       </div>
     </li>
     {% endfor %}
   </ul>
+  <div class="other-actions {% if not refresh %}pop{% endif %}">
+    <a class="btn btn-blue" href="/restos/autre">🔎 Un autre resto&nbsp;?</a>
+    <a class="btn btn-ghost" href="/restos/proposer">＋ Proposer un resto</a>
+  </div>
 </div>

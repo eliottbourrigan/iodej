@@ -9,7 +9,8 @@
     <button class="menu-btn" @click="open = !open" aria-label="Menu">{{ avatar(user, "sm") }}</button>
     <div class="menu-pop" x-show="open" x-transition.scale.origin.top.right x-cloak>
       <div class="menu-head">{{ avatar(user, "md") }}<strong>{{ user['name'] }}</strong></div>
-      <a class="menu-item" href="/ce-midi">☀ Mon midi</a>
+      <a class="menu-item" href="/ce-midi">☀ Ma situation ce midi</a>
+      <a class="menu-item" href="/restos/proposer">＋ Proposer un restaurant</a>
       <button class="menu-item" hx-post="/api/swipes/reset"
               hx-confirm="Recommencer tes swipes du jour ?">↺ Refaire mes swipes</button>
       <div x-data="pushToggle()" x-show="state !== 'hidden'" x-cloak>
@@ -25,8 +26,9 @@
   {% block main %}{% endblock %}
 </main>
 
-{% set nav = [("swipe", "Swipe", "/swipe"), ("choix", "Choix", "/resultats?tab=choix"),
-              ("groupes", "Groupes", "/resultats?tab=groupes"), ("historique", "Histo", "/resultats?tab=historique")] %}
+{% set nav = [("swipe", "Swipe", "/swipe"), ("choix", "Restos", "/resultats?tab=choix"),
+              ("groupes", "Groupes", "/resultats?tab=groupes"), ("chat", "Chat", "/resultats?tab=chat"),
+              ("historique", "Histo", "/resultats?tab=historique")] %}
 <nav class="tabbar" x-data="{ active: '{{ active }}' }">
   {% for key, label, href in nav %}
   <a href="{{ href }}" class="tab tab-{{ key }}" :class="{ 'is-active': active === '{{ key }}' }"

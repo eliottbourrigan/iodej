@@ -16,6 +16,15 @@ Petite appli entre collègues pour décider où déjeuner, façon Tinder × jeu 
 - **Rappels** (lundi → vendredi) : notification à 11h30 « 🍔 C'est l'heure de choisir ! », relance à 11h55,
   uniquement pour ceux qui n'ont ni fini leurs swipes ni choisi un resto/statut. Activation depuis le menu de
   l'avatar (sur iPhone : appli installée sur l'écran d'accueil requise). Envoi : timers systemd → `iodej notify`.
+- **Ce midi, tu…** : choisir un restaurant, repas apporté, télétravail ou client — modifiable à tout moment.
+  Le swipe dit ce qui te **tente** ; le bouton **« Je déjeune ici »** fixe ton **choix final** (un seul par jour),
+  rappelé en haut de l'écran « Restos » avec les collègues qui y vont aussi.
+- **Un autre resto ?** : recherche dans tout le catalogue, ou resto non référencé (sélectionnable tout de suite,
+  soumis à validation) ; il rejoint les restos du jour pour que les autres suivent.
+- **Proposer un restaurant** (nom + visuel) → file « À valider » dans le back-office (valider / refuser).
+- **Repas IODA** : événements créés dans le back-office (titre, date, lieu, description), en tête des propositions du jour.
+- **Chat** commun, historique conservé, séparateurs de jour, pictogramme « même resto » actualisé en direct.
+- **Thème de Noël** activable dans le back-office (neige, guirlande, sapin), sans effet sur les fonctionnalités.
 - **Connexion** : ton prénom + le code d'accès commun, mémorisés en cookie pour toujours. « Déconnexion » efface tous les cookies.
 - **Backoffice** `/admin` (code admin séparé) : CRUD restaurants & collègues avec photo, affichage/régénération des codes, relance du tirage du jour.
 

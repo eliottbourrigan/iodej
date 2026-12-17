@@ -1,5 +1,5 @@
 {% extends "layout.html" %}
-{% from "macros.html" import resto_visual, icon %}
+{% from "macros.html" import resto_visual, icon, lunch_badge %}
 {% block head %}<script src="{{ static('js/swipe.js') }}" defer></script>{% endblock %}
 {% block main %}
 {% if not shortlist %}
@@ -15,6 +15,7 @@
     {% for r in shortlist %}<i class="{% if loop.index0 < done %}on{% endif %}"></i>{% endfor %}
   </div>
   <div class="counter"><b id="count-done">{{ done + 1 if done < shortlist|length else done }}</b>/{{ shortlist|length }}</div>
+  <p class="swipe-hint">♥ = ça me tente. Tu choisiras ensuite où tu déjeunes vraiment.</p>
 </div>
 
 <div class="deck" id="deck" data-total="{{ shortlist|length }}" data-done="{{ done }}">
@@ -24,6 +25,7 @@
     <div class="stamp stamp-yes">MIAM&nbsp;!</div>
     <div class="stamp stamp-no">BOF</div>
     <div class="card-body">
+      {% if r['kind'] == 'event' %}<div class="card-event">{{ lunch_badge(r) }} 📅 {{ short_date(r['event_date']) }}{% if r['place'] %} · 📍 {{ r['place'] }}{% endif %}</div>{% endif %}
       <h2 class="card-title">{{ r['name'] }}</h2>
       {% if r['description'] %}<p class="card-desc">{{ r['description'] }}</p>{% endif %}
     </div>

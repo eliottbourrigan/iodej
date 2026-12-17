@@ -7,6 +7,22 @@
   <div class="stat pop" style="--d:2; --c:#3ddc84"><b>{{ stats.swipers }}</b><span>swipeurs aujourd'hui</span></div>
 </div>
 
+{% if stats.pending %}
+<a class="flash flash-warn pop" href="/admin/restaurants">⏳ {{ stats.pending }} resto{{ "s" if stats.pending > 1 }} proposé{{ "s" if stats.pending > 1 }} à valider →</a>
+{% endif %}
+
+<section class="panel pop" style="--d:3">
+  <h2 class="h2">Thème</h2>
+  <form method="post" action="/admin/theme" data-loader class="theme-row">
+    <div><b>🎄 Habillage de Noël</b><br><span class="muted">Neige, guirlandes, sapin. Sans effet sur les fonctionnalités.</span></div>
+    {% if theme == 'noel' %}
+    <button class="btn btn-sm btn-ghost" name="theme" value="">Désactiver</button>
+    {% else %}
+    <button class="btn btn-sm btn-red" name="theme" value="noel">Activer</button>
+    {% endif %}
+  </form>
+</section>
+
 <section class="panel pop" style="--d:3">
   <h2 class="h2">Codes d'accès</h2>
   <div class="code-row" x-data="{ copied: false }">
@@ -48,6 +64,7 @@
 
 <section class="panel pop" style="--d:5">
   <h2 class="h2">Tirage du jour</h2>
+  {% if events %}<p>🎉 En tête aujourd'hui : {% for e in events %}<b>{{ e['name'] }}</b>{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
   {% if shortlist %}
   <div class="mini-grid">
     {% for r in shortlist %}
